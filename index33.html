@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unicode to Bijoy Converter</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 15px; }
+  .box { max-width: 900px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+  h2 { text-align: center; color: #1a73e8; margin-top: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+  @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
+  textarea { width: 100%; height: 240px; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; box-sizing: border-box; resize: vertical; }
+  #bText { font-family: 'SutonnyMJ', 'Segoe UI', Arial, sans-serif; font-size: 19px; }
+  .btns { text-align: center; margin-top: 15px; }
+  button { padding: 10px 22px; margin: 5px; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; color: #fff; cursor: pointer; }
+  .btn-b { background: #1a73e8; }
+  .btn-c { background: #0f9d58; }
+  .btn-x { background: #d93025; }
+  #msg { text-align: center; margin-top: 8px; font-weight: bold; color: #0f9d58; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>Unicode to Bijoy (SutonnyMJ) Converter</h2>
+  <div class="grid">
+    <div>
+      <b>ইউনিকোড (Avro / অভ্র):</b>
+      <textarea id="uText" placeholder="এখানে বাংলা ইউনিকোড লেখা পেস্ট করুন..."></textarea>
+    </div>
+    <div>
+      <b>বিজয় আউটপুট (SutonnyMJ):</b>
+      <textarea id="bText" readonly placeholder="এখানে সরাসরি বিজয় বাংলা দেখা যাবে..."></textarea>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn-b" onclick="convert()">বিজয়ে রূপান্তর করুন</button>
+    <button class="btn-c" onclick="copyText()">কপি করুন</button>
+    <button class="btn-x" onclick="clearText()">মুছে ফেলুন</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<script>
+var juktakkhor = [
+  ["ক্ষ্ম","¶¥"],["ক্ষ্ণ","¶è"],["ঙ্ক্ষ","•¶"],["চ্ছ্ব","”Q¡"],["জ্জ্ব","¾¡"],["ম্ভ্র","¤£"],["ষ্ক্র","®Œ"],["স্কু","¯‹z"],
+  ["ক্ষ","¶"],["জ্ঞ","Á"],["হ্ম","þ"],["ঙ্গ","½"],["ঞ্ছ","Ã"],["ঞ্জ","Ä"],["ঞ্চ","Â"],["ঞ্ঝ","Å"],
+  ["ত্ত","Ë"],["ত্থ","Ì"],["ত্র","Î"],["ত্ব","Z¡"],["ত্ম","Z¥"],["ত্য","Z¨"],["ত্ন","Zœ"],["ন্ত","šÍ"],["ন্থ","š’"],["ন্দ","›`"],["ন্ধ","Ü"],["ন্ম","b¥"],["ন্ন","bœ"],["ন্য","b¨"],
+  ["ক্ত","³"],["ক্ম","K¥"],["ক্র","µ"],["ক্ল","K¬"],["ক্য","K¨"],
+  ["গ্ধ","»"],["গ্ন","Mœ"],["গ্ম","M¥"],["গ্র","MÖ"],["গ্ল","M¬"],["গ্য","M¨"],
+  ["ঙ্ক","¼"],["ঙ্খ","•L"],["ঙ্ঘ","•N"],
+  ["চ্চ","”P"],["চ্ছ","”Q"],["চ্য","P¨"],
+  ["জ্জ","¾"],["জ্ঝ","À"],["জ্ব","R¡"],["জ্য","R¨"],["জ্র","Rª"],
+  ["ট্ট","Æ"],["ট্ব","U¡"],["ট্ম","U¥"],["ট্য","U¨"],["ট্র","Uª"],
+  ["ড্ড","Ç"],["ড্র","Wª"],["ড্য","W¨"],
+  ["ণ্ট","È"],["ণ্ঠ","É"],["ণ্ড","Ð"],["ণ্ণ","Yœ"],["ণ্ম","Y¥"],["ণ্য","Y¨"],
+  ["দ্দ","Ï"],["দ্ধ","×"],["দ্ব","Ø"],["দ্ভ","™¢"],["দ্ম","Ù"],["দ্য","`¨"],["দ্র","`ª"],
+  ["ধ্ব","a¡"],["ধ্ম","a¥"],["ধ্য","a¨"],["ধ্র","aª"],
+  ["ন্ট","›U"],["ন্ঠ","Ú"],["ন্ড","Û"],["ন্স","Ý"],["ন্ব","b¡"],
+  ["প্ত","ß"],["প্প","à"],["প্র","cÖ"],["প্ল","c¬"],["প্স","á"],["প্য","c¨"],
+  ["ফ্র","d«"],["ফ্ল","d¬"],
+  ["ব্জ","â"],["ব্দ","ã"],["ব্ধ","ä"],["ব্ব","eŸ"],["ব্র","eª"],["ব্ল","e¬"],["ব্য","e¨"],
+  ["ভ্র","fª"],["ভ্য","f¨"],
+  ["ম্প","¤ú"],["ম্ফ","ç"],["ম্ব","¤^"],["ম্ভ","¤¢"],["ম্ম","¤§"],["ম্র","gª"],["ম্ল","g¬"],["ম্য","g¨"],
+  ["র্য","h©"],["ল্ক","é"],["ল্গ","ê"],["ল্ট","ë"],["ল্ড","ì"],["ল্প","í"],["ল্ফ","î"],["ল্ব","j¡"],["ল্ম","j¥"],["ল্ল","jø"],["ল্য","j¨"],
+  ["শ্চ","ð"],["শ্ন","kœ"],["শ্ব","k¡"],["শ্ম","k¥"],["শ্ল","k¬"],["শ্র","kÖ"],["শ্য","k¨"],
+  ["ষ্ক","®‹"],["ষ্ট","ó"],["ষ্ঠ","ô"],["ষ্ণ","ò"],["ষ্প","®ú"],["ষ্ফ","®d"],["ষ্ম","®§"],["ষ্য","l¨"],
+  ["স্ক","¯‹"],["স্খ","ö"],["স্ট","÷"],["স্ত","¯Í"],["স্থ","¯’"],["স্ন","mœ"],["স্প","¯ú"],["স্ফ","ù"],["স্ব","¯^"],["স্ম","¯§"],["স্র","mª"],["স্ল","m¬"],["স্য","m¨"],
+  ["হ্ন","ý"],["হ্ব","n¡"],["হ্ল","n¬"],["হৃ","ü"],["হ্য","n¨"],["হ্র","nª"],
+  ["রু","iæ"],["রূ","iƒ"],["শু","ï"],["সু","my"],["হু","û"],["গু","¸"],["কু","Kz"],["ভু","fz"],["তু","Zz"],["দু","`y"],["নু","by"],["পু","cy"],["বু","ey"],["মু","gy"],["লু","jy"],
+  ["্য","¨"],["্র","«"],["্ব","¡"],["্ম","¥"],["্ল","¬"],["্ন","œ"]
+];
+
+var charMap = {
+  "অ":"A","আ":"Av","ই":"B","ঈ":"C","উ":"D","ঊ":"E","ঋ":"F","এ":"G","ঐ":"H","ও":"I","ঔ":"J",
+  "ক":"K","খ":"L","গ":"M","ঘ":"N","ঙ":"O","চ":"P","ছ":"Q","জ":"R","ঝ":"S","ঞ":"T",
+  "ট":"U","ঠ":"V","ড":"W","ঢ":"X","ণ":"Y","ত":"Z","থ":"_","দ":"`","ধ":"a","ন":"b",
+  "প":"c","ফ":"d","ব":"e","ভ":"f","ম":"g","য":"h","র":"i","ল":"j","শ":"k","ষ":"l",
+  "স":"m","হ":"n","ড়":"o","ঢ়":"p","য়":"q","ৎ":"r","ং":"s","ঃ":"t","ঁ":"u",
+  "া":"v","ি":"w","ী":"x","ু":"y","ূ":"~","ৃ":"…","ে":"‡","ৈ":"‰","ো":"‡v","ৌ":"‡Š",
+  "০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9","।":"|","্":"&"
+};
+
+function convert() {
+  var s = document.getElementById("uText").value;
+  if (!s) return;
+  s = s.replace(/\u200d|\u200c/g, "");
+  s = s.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, "-").replace(/•/g, "*");
+  var c = "(?:[ক-হড়-য়](?:্[ক-হড়-য়])*)";
+  s = s.replace(new RegExp("(" + c + ")([িেৈ])", "g"), "$2$1");
+  s = s.replace(new RegExp("(" + c + ")ো", "g"), "ে$1া");
+  s = s.replace(new RegExp("(" + c + ")ৌ", "g"), "ে$1ৗ");
+  s = s.replace(new RegExp("র্(" + c + ")([ািীুূৃেৈোৌ]?)", "g"), "$1$2©");
+  for (var i = 0; i < juktakkhor.length; i++) {
+    s = s.split(juktakkhor[i][0]).join(juktakkhor[i][1]);
+  }
+  var out = "";
+  for (var j = 0; j < s.length; j++) {
+    var ch = s.charAt(j);
+    out += (charMap[ch] !== undefined) ? charMap[ch] : ch;
+  }
+  document.getElementById("bText").value = out;
+  document.getElementById("msg").innerText = "সফলভাবে রূপান্তর হয়েছে!";
+}
+
+function copyText() {
+  var b = document.getElementById("bText");
+  if (!b.value) return;
+  b.select();
+  document.execCommand("copy");
+  document.getElementById("msg").innerText = "কপি হয়েছে! এবার MS Word-এ পেস্ট করুন।";
+}
+
+function clearText() {
+  document.getElementById("uText").value = "";
+  document.getElementById("bText").value = "";
+  document.getElementById("msg").innerText = "";
+}
+</script>
+</body>
+</html>
